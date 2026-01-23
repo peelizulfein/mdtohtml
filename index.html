@@ -7,6 +7,7 @@
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2pdf.js/dist/html2pdf.bundle.min.js"></script>
     <style>
         :root {
             --bg: #f5f5f5; --editor-bg: #fff; --text: #333; --border: #ddd;
@@ -123,6 +124,7 @@
             <button onclick="copyForWord()">📄 Word</button>
             <button id="excelBtn" onclick="exportExcel()" style="display:none">📊 Excel</button>
             <button id="pngBtn" onclick="exportPNG()" style="display:none">🖼️ PNG</button>
+            <button onclick="exportPDF()">📑 PDF</button>
             <button onclick="copyRaw()">🔤 Code</button>
             <button onclick="copyRich()" class="primary">📋 Copy</button>
             <button id="debugBtn" onclick="toggleDebug()">🐛</button>
@@ -597,6 +599,22 @@ Drag & drop .md files to load them."></textarea>
                 img.src = url;
             });
             showToast(`✓ ${svgs.length} PNG${svgs.length > 1 ? 's' : ''} downloaded`);
+        }
+
+        function exportPDF() {
+            const scrollPos = preview.scrollTop;
+            preview.scrollTop = 0;
+            const opt = {
+                margin: [10, 10],
+                filename: 'document.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, scrollY: 0 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            html2pdf().set(opt).from(preview).save().then(() => {
+                preview.scrollTop = scrollPos;
+            });
+            showToast('✓ PDF downloading...');
         }
 
         function toggleDebug() {
